@@ -19,7 +19,7 @@ screenGui.Parent = player:WaitForChild("PlayerGui")
 
 -- MENU BUTTON
 local toggleButton = Instance.new("TextButton")
-toggleButton.Size = UDim2.new(0,40,0,40)
+toggleButton.Size = UDim2.new(0,35,0,35)
 toggleButton.Position = UDim2.new(0,10,0,10)
 toggleButton.Text = "☰"
 toggleButton.TextScaled = true
@@ -28,36 +28,49 @@ toggleButton.TextColor3 = Color3.new(1,1,1)
 toggleButton.Parent = screenGui
 Instance.new("UICorner",toggleButton).CornerRadius = UDim.new(1,0)
 
--- MAIN FRAME
+-- MAIN FRAME (plus petit)
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0,260,0,400)
-frame.Position = UDim2.new(0.5,-130,0.6,-200)
+frame.Size = UDim2.new(0,220,0,260)
+frame.Position = UDim2.new(0.5,-110,0.55,-130)
 frame.BackgroundColor3 = Color3.fromRGB(40,120,255)
 frame.Parent = screenGui
 Instance.new("UICorner",frame)
 
--- DRAG SYSTEM
+-- SCROLLING FRAME (mobile scroll)
+local scroll = Instance.new("ScrollingFrame")
+scroll.Size = UDim2.new(1,0,1,0)
+scroll.CanvasSize = UDim2.new(0,0,0,500)
+scroll.ScrollBarThickness = 6
+scroll.BackgroundTransparency = 1
+scroll.Parent = frame
+
+-- DRAG SYSTEM (souris + mobile)
 local dragging = false
 local dragStart
 local startPos
 
 frame.InputBegan:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+	if input.UserInputType == Enum.UserInputType.MouseButton1 
+	or input.UserInputType == Enum.UserInputType.Touch then
+		
 		dragging = true
 		dragStart = input.Position
 		startPos = frame.Position
-	end
-end)
-
-frame.InputEnded:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		dragging = false
+		
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
 	end
 end)
 
 UserInputService.InputChanged:Connect(function(input)
-	if dragging then
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement 
+	or input.UserInputType == Enum.UserInputType.Touch) then
+		
 		local delta = input.Position - dragStart
+		
 		frame.Position = UDim2.new(
 			startPos.X.Scale,
 			startPos.X.Offset + delta.X,
@@ -69,77 +82,77 @@ end)
 
 -- SPEED BOX
 local speedBox = Instance.new("TextBox")
-speedBox.Size = UDim2.new(0,200,0,30)
-speedBox.Position = UDim2.new(0.5,-100,0.06,0)
+speedBox.Size = UDim2.new(0,180,0,28)
+speedBox.Position = UDim2.new(0.5,-90,0.05,0)
 speedBox.PlaceholderText = "Entrer vitesse"
 speedBox.TextScaled = true
 speedBox.BackgroundColor3 = Color3.fromRGB(255,255,255)
-speedBox.Parent = frame
+speedBox.Parent = scroll
 Instance.new("UICorner",speedBox)
 
 -- SPEED BUTTON
 local speedButton = Instance.new("TextButton")
-speedButton.Size = UDim2.new(0,200,0,35)
-speedButton.Position = UDim2.new(0.5,-100,0.16,0)
+speedButton.Size = UDim2.new(0,180,0,30)
+speedButton.Position = UDim2.new(0.5,-90,0.13,0)
 speedButton.Text = "Activer Speed"
 speedButton.TextScaled = true
 speedButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
 speedButton.TextColor3 = Color3.new(1,1,1)
-speedButton.Parent = frame
+speedButton.Parent = scroll
 Instance.new("UICorner",speedButton)
 
 -- JUMP BOOST BOX
 local jumpBox = Instance.new("TextBox")
-jumpBox.Size = UDim2.new(0,200,0,30)
-jumpBox.Position = UDim2.new(0.5,-100,0.30,0)
+jumpBox.Size = UDim2.new(0,180,0,28)
+jumpBox.Position = UDim2.new(0.5,-90,0.24,0)
 jumpBox.PlaceholderText = "Entrer Jump Boost"
 jumpBox.TextScaled = true
 jumpBox.BackgroundColor3 = Color3.fromRGB(255,255,255)
-jumpBox.Parent = frame
+jumpBox.Parent = scroll
 Instance.new("UICorner",jumpBox)
 
 -- JUMP BOOST BUTTON
 local jumpButton = Instance.new("TextButton")
-jumpButton.Size = UDim2.new(0,200,0,35)
-jumpButton.Position = UDim2.new(0.5,-100,0.40,0)
+jumpButton.Size = UDim2.new(0,180,0,30)
+jumpButton.Position = UDim2.new(0.5,-90,0.32,0)
 jumpButton.Text = "Activer Jump Boost"
 jumpButton.TextScaled = true
 jumpButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
 jumpButton.TextColor3 = Color3.new(1,1,1)
-jumpButton.Parent = frame
+jumpButton.Parent = scroll
 Instance.new("UICorner",jumpButton)
 
 -- PING
 local pingButton = Instance.new("TextButton")
-pingButton.Size = UDim2.new(0,200,0,35)
-pingButton.Position = UDim2.new(0.5,-100,0.54,0)
+pingButton.Size = UDim2.new(0,180,0,30)
+pingButton.Position = UDim2.new(0.5,-90,0.43,0)
 pingButton.Text = "Placer Ping"
 pingButton.TextScaled = true
 pingButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
 pingButton.TextColor3 = Color3.new(1,1,1)
-pingButton.Parent = frame
+pingButton.Parent = scroll
 Instance.new("UICorner",pingButton)
 
 -- TP PING
 local tpPingButton = Instance.new("TextButton")
-tpPingButton.Size = UDim2.new(0,200,0,35)
-tpPingButton.Position = UDim2.new(0.5,-100,0.66,0)
+tpPingButton.Size = UDim2.new(0,180,0,30)
+tpPingButton.Position = UDim2.new(0.5,-90,0.51,0)
 tpPingButton.Text = "TP Ping"
 tpPingButton.TextScaled = true
 tpPingButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
 tpPingButton.TextColor3 = Color3.new(1,1,1)
-tpPingButton.Parent = frame
+tpPingButton.Parent = scroll
 Instance.new("UICorner",tpPingButton)
 
 -- NOCLIP
 local noclipButton = Instance.new("TextButton")
-noclipButton.Size = UDim2.new(0,200,0,35)
-noclipButton.Position = UDim2.new(0.5,-100,0.78,0)
+noclipButton.Size = UDim2.new(0,180,0,30)
+noclipButton.Position = UDim2.new(0.5,-90,0.60,0)
 noclipButton.Text = "Noclip : OFF"
 noclipButton.TextScaled = true
 noclipButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
 noclipButton.TextColor3 = Color3.new(1,1,1)
-noclipButton.Parent = frame
+noclipButton.Parent = scroll
 Instance.new("UICorner",noclipButton)
 
 -- SPEED SYSTEM
@@ -212,44 +225,4 @@ pingButton.MouseButton1Click:Connect(function()
 	billboard.Parent = pingPart
 
 	local label = Instance.new("TextLabel")
-	label.Size = UDim2.new(1,0,1,0)
-	label.BackgroundTransparency = 1
-	label.TextColor3 = Color3.fromRGB(0,170,255)
-	label.TextStrokeTransparency = 0
-	label.Font = Enum.Font.GothamBold
-	label.TextScaled = true
-	label.Parent = billboard
-
-	pingLabel = label
-
-end)
-
--- UPDATE DISTANCE
-RunService.RenderStepped:Connect(function()
-	if pingPart and pingLabel then
-		local char = player.Character
-		if char then
-			local hrp = char:FindFirstChild("HumanoidRootPart")
-			if hrp then
-				local dist = (hrp.Position - pingPart.Position).Magnitude
-				pingLabel.Text = "PING - "..math.floor(dist).." studs"
-			end
-		end
-	end
-end)
-
--- TP PING
-tpPingButton.MouseButton1Click:Connect(function()
-	if pingPosition then
-		local char = player.Character
-		if char and char:FindFirstChild("HumanoidRootPart") then
-			char.HumanoidRootPart.CFrame = CFrame.new(pingPosition + Vector3.new(0,3,0))
-		end
-	end
-end)
-
--- MENU
-toggleButton.MouseButton1Click:Connect(function()
-	guiOpen = not guiOpen
-	frame.Visible = guiOpen
-end)
+	label.Size = UDim2.new(1,0,1,
