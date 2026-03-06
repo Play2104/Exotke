@@ -1,0 +1,255 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+
+local noclip = false
+local guiOpen = true
+
+local pingPosition = nil
+local pingPart = nil
+local pingLabel = nil
+
+-- GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "BlueHub"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- MENU BUTTON
+local toggleButton = Instance.new("TextButton")
+toggleButton.Size = UDim2.new(0,40,0,40)
+toggleButton.Position = UDim2.new(0,10,0,10)
+toggleButton.Text = "☰"
+toggleButton.TextScaled = true
+toggleButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
+toggleButton.TextColor3 = Color3.new(1,1,1)
+toggleButton.Parent = screenGui
+Instance.new("UICorner",toggleButton).CornerRadius = UDim.new(1,0)
+
+-- MAIN FRAME
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,260,0,400)
+frame.Position = UDim2.new(0.5,-130,0.6,-200)
+frame.BackgroundColor3 = Color3.fromRGB(40,120,255)
+frame.Parent = screenGui
+Instance.new("UICorner",frame)
+
+-- DRAG SYSTEM
+local dragging = false
+local dragStart
+local startPos
+
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+	end
+end)
+
+frame.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = false
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging then
+		local delta = input.Position - dragStart
+		frame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+-- SPEED BOX
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(0,200,0,30)
+speedBox.Position = UDim2.new(0.5,-100,0.06,0)
+speedBox.PlaceholderText = "Entrer vitesse"
+speedBox.TextScaled = true
+speedBox.BackgroundColor3 = Color3.fromRGB(255,255,255)
+speedBox.Parent = frame
+Instance.new("UICorner",speedBox)
+
+-- SPEED BUTTON
+local speedButton = Instance.new("TextButton")
+speedButton.Size = UDim2.new(0,200,0,35)
+speedButton.Position = UDim2.new(0.5,-100,0.16,0)
+speedButton.Text = "Activer Speed"
+speedButton.TextScaled = true
+speedButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
+speedButton.TextColor3 = Color3.new(1,1,1)
+speedButton.Parent = frame
+Instance.new("UICorner",speedButton)
+
+-- JUMP BOOST BOX
+local jumpBox = Instance.new("TextBox")
+jumpBox.Size = UDim2.new(0,200,0,30)
+jumpBox.Position = UDim2.new(0.5,-100,0.30,0)
+jumpBox.PlaceholderText = "Entrer Jump Boost"
+jumpBox.TextScaled = true
+jumpBox.BackgroundColor3 = Color3.fromRGB(255,255,255)
+jumpBox.Parent = frame
+Instance.new("UICorner",jumpBox)
+
+-- JUMP BOOST BUTTON
+local jumpButton = Instance.new("TextButton")
+jumpButton.Size = UDim2.new(0,200,0,35)
+jumpButton.Position = UDim2.new(0.5,-100,0.40,0)
+jumpButton.Text = "Activer Jump Boost"
+jumpButton.TextScaled = true
+jumpButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
+jumpButton.TextColor3 = Color3.new(1,1,1)
+jumpButton.Parent = frame
+Instance.new("UICorner",jumpButton)
+
+-- PING
+local pingButton = Instance.new("TextButton")
+pingButton.Size = UDim2.new(0,200,0,35)
+pingButton.Position = UDim2.new(0.5,-100,0.54,0)
+pingButton.Text = "Placer Ping"
+pingButton.TextScaled = true
+pingButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
+pingButton.TextColor3 = Color3.new(1,1,1)
+pingButton.Parent = frame
+Instance.new("UICorner",pingButton)
+
+-- TP PING
+local tpPingButton = Instance.new("TextButton")
+tpPingButton.Size = UDim2.new(0,200,0,35)
+tpPingButton.Position = UDim2.new(0.5,-100,0.66,0)
+tpPingButton.Text = "TP Ping"
+tpPingButton.TextScaled = true
+tpPingButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
+tpPingButton.TextColor3 = Color3.new(1,1,1)
+tpPingButton.Parent = frame
+Instance.new("UICorner",tpPingButton)
+
+-- NOCLIP
+local noclipButton = Instance.new("TextButton")
+noclipButton.Size = UDim2.new(0,200,0,35)
+noclipButton.Position = UDim2.new(0.5,-100,0.78,0)
+noclipButton.Text = "Noclip : OFF"
+noclipButton.TextScaled = true
+noclipButton.BackgroundColor3 = Color3.fromRGB(20,90,220)
+noclipButton.TextColor3 = Color3.new(1,1,1)
+noclipButton.Parent = frame
+Instance.new("UICorner",noclipButton)
+
+-- SPEED SYSTEM
+speedButton.MouseButton1Click:Connect(function()
+	local char = player.Character
+	if char then
+		local hum = char:FindFirstChild("Humanoid")
+		local speed = tonumber(speedBox.Text)
+		if hum and speed then
+			hum.WalkSpeed = speed
+		end
+	end
+end)
+
+-- JUMP BOOST SYSTEM
+jumpButton.MouseButton1Click:Connect(function()
+	local char = player.Character
+	if char then
+		local hum = char:FindFirstChild("Humanoid")
+		local jump = tonumber(jumpBox.Text)
+		if hum and jump then
+			hum.UseJumpPower = true
+			hum.JumpPower = jump
+		end
+	end
+end)
+
+-- NOCLIP BUTTON
+noclipButton.MouseButton1Click:Connect(function()
+	noclip = not noclip
+	noclipButton.Text = noclip and "Noclip : ON" or "Noclip : OFF"
+end)
+
+-- NOCLIP SYSTEM
+RunService.Stepped:Connect(function()
+	if noclip and player.Character then
+		for _,v in pairs(player.Character:GetDescendants()) do
+			if v:IsA("BasePart") then
+				v.CanCollide = false
+			end
+		end
+	end
+end)
+
+-- CREATE PING
+pingButton.MouseButton1Click:Connect(function()
+
+	if pingPart then
+		pingPart:Destroy()
+	end
+
+	local char = player.Character
+	if not char then return end
+
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	if not hrp then return end
+
+	pingPosition = hrp.Position
+
+	pingPart = Instance.new("Part")
+	pingPart.Anchored = true
+	pingPart.CanCollide = false
+	pingPart.Transparency = 1
+	pingPart.Position = pingPosition
+	pingPart.Parent = workspace
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.Size = UDim2.new(0,120,0,40)
+	billboard.AlwaysOnTop = true
+	billboard.Parent = pingPart
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1,0,1,0)
+	label.BackgroundTransparency = 1
+	label.TextColor3 = Color3.fromRGB(0,170,255)
+	label.TextStrokeTransparency = 0
+	label.Font = Enum.Font.GothamBold
+	label.TextScaled = true
+	label.Parent = billboard
+
+	pingLabel = label
+
+end)
+
+-- UPDATE DISTANCE
+RunService.RenderStepped:Connect(function()
+	if pingPart and pingLabel then
+		local char = player.Character
+		if char then
+			local hrp = char:FindFirstChild("HumanoidRootPart")
+			if hrp then
+				local dist = (hrp.Position - pingPart.Position).Magnitude
+				pingLabel.Text = "PING - "..math.floor(dist).." studs"
+			end
+		end
+	end
+end)
+
+-- TP PING
+tpPingButton.MouseButton1Click:Connect(function()
+	if pingPosition then
+		local char = player.Character
+		if char and char:FindFirstChild("HumanoidRootPart") then
+			char.HumanoidRootPart.CFrame = CFrame.new(pingPosition + Vector3.new(0,3,0))
+		end
+	end
+end)
+
+-- MENU
+toggleButton.MouseButton1Click:Connect(function()
+	guiOpen = not guiOpen
+	frame.Visible = guiOpen
+end)
